@@ -42,3 +42,19 @@
 - HumanoidExo (저자 전체 미확인)
 - Naf 리뷰 (연도 2018/2019, DOI 미확인)
 - Unitree G1, GR-3 사양 (제조사 페이지 미확인)
+
+## 4. 소프트웨어 문서가 인용한 자료 (software 추가, 2026-12-14)
+
+출처: docs/software/ 01~08 문서. 원문 링크와 버전은 소프트웨어 프로젝트 대화에서 옮긴 것이다.
+
+| 자료 | 용도 | 상태 | 비고 |
+|---|---|---|---|
+| ST UM2407, STM32H7 Nucleo-144 boards (MB1364) User Manual | 핀맵, 솔더브리지, 전원 | [확정] | 대화에서 Rev 6 인용, hardware/03과 같은 문서 |
+| ams AS5048A 데이터시트 (`AS5048_DS000298_4-00-1100510.pdf`, 프로젝트 폴더) | SPI 사양, 전원 구성, 전류 15 mA | [확정] | 로컬 파일 |
+| AMS1117 데이터시트 | LDO 입출력 전압차 | [미확인] | 판번호 미기록 |
+| Tesollo `tesollo_model`, `dg5f_ros2` (`manus_retarget.py`), `dg5f_moveit_config` | 손 모델, 리타겟팅 공식, SRDF | [미확인] | BSD-3. 저장소 URL과 커밋 미기록 |
+| Tesollo `tesollo_teleoperation` (`hand_retargeting.py`, 보정 행렬) | 회귀 보정 | [미확인] | 라이선스 없음, 재배포 금지 |
+| GeoRT 저장소 | 기하 기반 손 리타겟팅 | [미확인] | CC BY-NC 4.0. 논문 서지 미확인 |
+| Unitree `unitree_ros` | G1, Dex3-1 모델 | [미확인] | BSD-3 |
+| three-mesh-bvh 0.10.0 | 브라우저 메시 충돌 검사 | [미확인] | MIT |
+| MoveIt (FCL, ACM), MuJoCo 문서 | 충돌 처리 조사 | [미확인] | 원문 대조 안 함 |
