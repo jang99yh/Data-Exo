@@ -30,7 +30,15 @@ docs/
 - [04_open-issues.md](docs/hardware/04_open-issues.md) - 미해결 고장, 미확정 값, 할 일
 
 ### software
-- [README.md](docs/software/README.md) - 소프트웨어 프로젝트가 채울 자리
+- [README.md](docs/software/README.md) - software 폴더 안내와 문서 목록
+- [01_system-overview.md](docs/software/01_system-overview.md) - 전체 데이터 흐름, 펌웨어 버전 구성
+- [02_firmware.md](docs/software/02_firmware.md) - STM32 펌웨어 핀, SPI, 오류 판정, 진단, 수정 이력
+- [03_protocol-pc-receiver.md](docs/software/03_protocol-pc-receiver.md) - 데이터 줄 형식, PC 수신, 기록 파일
+- [04_visualization.md](docs/software/04_visualization.md) - Visualize_Unified, 로봇/손 모델, 충돌 검사
+- [05_hand-retargeting.md](docs/software/05_hand-retargeting.md) - MANUS 손 리타겟팅, 보정, GeoRT
+- [06_test-log.md](docs/software/06_test-log.md) - 날짜순 시험과 디버깅 기록
+- [07_open-issues.md](docs/software/07_open-issues.md) - 미해결 문제, 미확인/충돌 값
+- [08_spi-distribution-pcb.md](docs/software/08_spi-distribution-pcb.md) - SPI 분배 PCB (하드웨어 성격)
 
 ### papers
 - [roadmap.md](docs/papers/roadmap.md) - 투고 순서, 논문별 기여 분리
@@ -50,3 +58,8 @@ docs/
 |---|---|---|
 | 상완/전완 길이 | config.json 0.29/0.26 m, 사진 보정 0.243/0.26 m, KROS 논문 234.25/244.25 mm | hardware/01 |
 | 측정(샘플링) 속도 | 데모 화면 33 Hz, KROS 논문 100 Hz, 11/16 수신 기록 26~53 Hz | hardware/04 |
+| HardFault 위치 | hardware: `ethernetif.c:781` 근처, software: `ethernetif.c:767` (11/09 디버거), PC 0x0800A948 (11/22~23, 12/07) | hardware/04, software/02 |
+| 보드 IP | hardware: 192.168.1.10, software: 2026-12-07 192.168.1.50으로 변경 (OptiTrack 추정 장치와 충돌) | hardware/03, software/02 |
+| J6/J7 동작 이름 | hardware: 요측/척측 편위, 굴곡/신전, 코드 `vu/common.py`: wrist pitch, wrist roll (축 Y, X는 같음) | hardware/01, software/04 |
+| 엔코더 모델 | hardware: 모델명 미확인, software: AS5048A (펌웨어, 데이터시트 대화) | hardware/03, software/01 |
+| 측정 속도 (software 추가 근거) | 펌웨어 설정 100 Hz, 12/07 수정 전 30분 경과 시 27 Hz, 수정 후 15분 100.4 Hz | software/06 |
