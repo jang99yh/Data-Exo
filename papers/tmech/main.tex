@@ -232,10 +232,10 @@ The reference $\bq^{\mathrm{h}}_k$ is computed from anatomical markers following
 The calibrated angles are sent to the robot through \eqref{eq:map}. As the baseline representing task-space collection, the hand pose $T(\bq^{\mathrm{e}})$ scaled by the arm-length ratio is tracked by damped least-squares IK \cite{wampler}, $\Delta\bq=J^{\top}(JJ^{\top}+\mu^2I)^{-1}\bm{e}$, with $\bm{e}$ the 6-D pose error, started from the previous solution. \TBD{solver settings}
 
 \section{Experiments}
-\need{General: OptiTrack system (model, number of cameras, rate, calibration residual); time synchronisation between motion capture and exoskeleton (impact event at start of each trial); participants (N, sex, age, arm length), ethics approval statement (IRB number).}
+\need{Experiment numbers follow the procedure document (Exp. 1--5, in execution order). General: OptiTrack system (model, number of cameras, rate, calibration residual); time synchronisation between motion capture and exoskeleton (impact event at start of each trial); participants (N, sex, age, arm length), ethics approval statement (IRB number).}
 
 \subsection{Twist Module Accuracy and Friction}
-\need{E2. Bench test of J3 and J5: reference angle in 10-deg steps over the full range, forward and reverse, 5 repetitions. Report error-versus-angle curves before/after Stage-1 calibration; table of RMS error, maximum error, backlash $\beta$, repeatability. Friction torque: aluminium slider vs.\ POM roller (push--pull gauge times radius).}
+\need{Exp. 2. Bench test of J3 and J5: reference angle in 10-deg steps over the full range, forward and reverse, 5 repetitions. Report error-versus-angle curves before/after Stage-1 calibration; table of RMS error, maximum error, backlash $\beta$, repeatability. Friction torque: aluminium slider vs.\ POM roller (push--pull gauge times radius).}
 \begin{figure}[t]
 \centering
 \figbox{34mm}{Fig. 4. (a) J3 and (b) J5 error versus reference angle, forward and reverse branches, before and after compensation. (c) Friction torque of slider and roller guides.}
@@ -245,7 +245,7 @@ The calibrated angles are sent to the robot through \eqref{eq:map}. As the basel
 The modules show an RMS error of \TBD{x}~deg (J3) and \TBD{x}~deg (J5) before and \TBD{x}/\TBD{x}~deg after calibration, with backlash \TBD{x}~deg. \TBD{interpretation}
 
 \subsection{System Performance}
-\need{E3. Continuous streaming of all 14 channels ($\ge$10 min, ideally hours): effective rate, jitter, packet loss. Latency: abrupt stop seen by both motion capture and encoder. Current draw, battery life, mass per arm and total, cost. A preliminary 15-min run gave 100.4 Hz with no lost frames; repeat with final hardware.}
+\need{Exp. 1. Continuous streaming of all 14 channels ($\ge$10 min, ideally hours): effective rate, jitter, packet loss. Latency: abrupt stop seen by both motion capture and encoder. Current draw, battery life, mass per arm and total, cost. A preliminary 15-min run gave 100.4 Hz with no lost frames; repeat with final hardware.}
 \begin{table}[t]
 \caption{Measured System Characteristics}
 \label{tab:sys}
@@ -261,11 +261,11 @@ Latency (ms) & \TBD{x} & Operating time (h) & \TBD{x}\\
 \end{table}
 
 \subsection{Exoskeleton Kinematic Calibration}
-\need{E1a. Device on stand, marker clusters on each link, single-joint sweeps then multi-joint motion. Table: per-axis deviation from CAD (angle, offset); for J3/J5 the lateral offset $d$ and tilt $\epsilon$ to the segment line; wrist position error (RMS, max) with CAD model vs.\ calibrated model on a held-out motion. Compare measured error with the prediction of \eqref{eq:sens}.}
+\need{Exp. 3. Device on stand, marker clusters on each link, single-joint sweeps then multi-joint motion. Table: per-axis deviation from CAD (angle, offset); for J3/J5 the lateral offset $d$ and tilt $\epsilon$ to the segment line; wrist position error (RMS, max) with CAD model vs.\ calibrated model on a held-out motion. Compare measured error with the prediction of \eqref{eq:sens}.}
 The ring axes deviate from the segment lines by $d=\TBD{x}$~mm, $\epsilon=\TBD{x}$~deg (J3) and $d=\TBD{x}$~mm, $\epsilon=\TBD{x}$~deg (J5). Wrist position RMS error decreases from \TBD{x}~mm to \TBD{x}~mm.
 
 \subsection{Joint-Angle Accuracy When Worn}
-\need{E1b. Participants wear the device with anatomical markers. Motions: calibration postures; single-joint sweeps; four daily tasks (forward reach and grasp, hand to mouth, overhead shelf, cross-body transfer), 5 repetitions each. Conditions: raw; after Stage 2; after Stage 3 (parameters from calibration postures only, evaluated on the other motions). Report per-joint RMSE and maximum error, wrist position error, and one representative time series.}
+\need{Exp. 4-1. Participants wear the device with anatomical markers. Motions: calibration postures; single-joint sweeps; four daily tasks (forward reach and grasp, hand to mouth, overhead shelf, cross-body transfer), 5 repetitions each. Conditions: raw; after Stage 2; after Stage 3 (parameters from calibration postures only, evaluated on the other motions). Report per-joint RMSE and maximum error, wrist position error, and one representative time series.}
 \begin{table}[t]
 \caption{Joint-Angle RMSE Against Motion Capture (deg), Mean (SD) Over \TBD{N} Participants}
 \label{tab:rmse}
@@ -289,10 +289,10 @@ Stage 1--3 & \TBD{} & \TBD{} & \TBD{} & \TBD{} & \TBD{} & \TBD{} & \TBD{}\\
 \end{figure}
 
 \subsection{Range of Motion}
-\need{E4. Active range of each joint with and without the device (same session as E1b), plotted with the joint limits of the target robot. Report coverage (\%) of the robot range and of the unencumbered human range.}
+\need{Exp. 4-2 (optional). Active range of each joint with and without the device (same session as Exp. 4-1), plotted with the joint limits of the target robot. Report coverage (\%) of the robot range and of the unencumbered human range.}
 
 \subsection{Transfer to a Humanoid Arm}
-\need{E5. Replay the daily-task recordings on a 7-DoF humanoid arm model in simulation by (i) direct mapping \eqref{eq:map} and (ii) IK baseline. Reference: motion-capture elbow and wrist positions scaled to robot link lengths. Table: elbow position error, wrist position error, fraction of frames at joint limits, joint-trajectory discontinuities. Optional: real-time teleoperation of a physical humanoid upper body (tracking error, latency) if available. No policy learning.}
+\need{Exp. 5. Replay the daily-task recordings on a 7-DoF humanoid arm model in simulation by (i) direct mapping \eqref{eq:map} and (ii) IK baseline. Reference: motion-capture elbow and wrist positions scaled to robot link lengths. Table: elbow position error, wrist position error, fraction of frames at joint limits, joint-trajectory discontinuities. Optional: real-time teleoperation of a physical humanoid upper body (tracking error, latency) if available. No policy learning.}
 \begin{figure}[t]
 \centering
 \figbox{32mm}{Fig. 6. Snapshots of one task: human with exoskeleton, robot by direct mapping, robot by IK (elbow posture differs). Right: elbow position error over time for both methods.}
