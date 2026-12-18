@@ -129,18 +129,18 @@ J7 ($x$) & wrist flex. & $-30$ to 60 & wr. yaw & $-92.5$ to 92.5 & $-73$ to 73\\
 \end{table}
 
 \subsection{Shoulder Mechanism}
-R1 places the common point $\bm{s}$ of the axes of J1--J3 at the centre of the shoulder, inside the body (Fig.~\ref{fig:kin}b). In IsoExo no bearing is placed on the J1 axis. The J1 link is guided on an arc-shaped rail that stands over the shoulder in the sagittal plane with its centre on the J1 axis (Fig.~\ref{fig:mech}a); rollers on the link run on the rail, so the link turns about a centre that is not occupied by hardware. J2 is carried by the J1 link with its axis pointing forward through the same centre, and the upper-arm link hangs from J2 beside the arm, where the ring of J3 closes the chain onto the limb axis. \TBD{Design rationale to be confirmed by the designer: a bearing on the J1 axis would sit lateral to the shoulder, in the path of the upper arm during abduction, and would widen the device; the arc keeps the side of the shoulder free.} The centre is set to the wearer by adjusting the shoulder bar in width and height (\TBD{adjustment ranges}). \TBD{To be confirmed against CAD: arc radius and span, roller arrangement, location of the J1 encoder.}
+R1 places the common point $\bm{s}$ of the axes of J1--J3 at the centre of the shoulder, inside the body (Fig.~\ref{fig:kin}b), where no bearing can be placed. For J1, a semicircular arc of POM stands over the shoulder in the sagittal plane with its centre at $\bm{s}$ (Fig.~\ref{fig:mech}a). The arc is the J1 link: it runs between rollers on a guide fixed to the shoulder bar, 28 rollers in two rows on either side of the arc and on its inner and outer faces, so that it turns about the lateral axis through $\bm{s}$. The two ends of the arc lie in front of and behind the shoulder at the height of $\bm{s}$ and carry the pivots of J2, whose axis therefore runs forward through $\bm{s}$. A U-shaped yoke hangs between these pivots and passes around the outside of the shoulder; the upper-arm link descends from it beside the arm and carries J3, whose ring is centred on the vertical line through $\bm{s}$. In the CAD model the three axes intersect at one point; the arc has inner and outer radii of 109 and 133~mm and spans 190~deg, and the two shoulder centres are 421~mm apart. \TBD{To be stated by the designer: why the arc guide was chosen; how the J1 angle is sensed (encoder at the outer end of the yoke).} The centre is set to the wearer by adjusting the shoulder bar in width and height (\TBD{adjustment ranges}).
 
 \begin{figure}[t]
 \centering
-\figfile{figs/overview.png}{0.5\linewidth}{50mm}{IsoExo overview: CAD with joint axes on a human model.}
+\figfile{figs/overview.png}{0.45\linewidth}{50mm}{IsoExo overview: CAD with joint axes on a human model.}
 \caption{IsoExo on a human model with the fourteen joint axes. Red, green and blue cylinders are rotations about $x$, $y$ and $z$. \TBD{photograph of the device worn to be added as (a)}}
 \label{fig:overview}
 \end{figure}
 
 \begin{figure}[t]
 \centering
-\figfile{figs/kinematics.png}{0.75\linewidth}{50mm}{Kinematic structure: (a) human arm model, (b) IsoExo.}
+\figfile{figs/kinematics.png}{0.7\linewidth}{50mm}{Kinematic structure: (a) human arm model, (b) IsoExo.}
 \caption{Kinematic structure of one arm at the zero configuration. (a) Arm model with three axes meeting at the shoulder and at the wrist. (b) IsoExo, with the twist joints J3 and J5 at mid-segment on the same lines.}
 \label{fig:kin}
 \end{figure}
@@ -153,17 +153,17 @@ R1 places the common point $\bm{s}$ of the axes of J1--J3 at the centre of the s
 \end{figure*}
 
 \subsection{Twist Mechanism}
-Internal/external rotation of the upper arm and pronation/supination of the forearm take place about the long axis of the segment, which is occupied by the arm, so a revolute joint with a coaxial sensor cannot be mounted there. A powered exoskeleton has used semicircular bearings around the upper and lower arm for this reason \cite{perry2007}. In IsoExo, which only measures, each twist joint is a carrier attached to the distal part of the segment that travels on a circular guide fixed to the proximal part; the centre of the guide is the segment axis and its interior is open for the arm (Fig.~\ref{fig:mech}). A timing belt fixed along the arc engages a pulley on the shaft of a magnetic encoder beside the limb. With $z_a$ belt teeth on a full circle of the arc and $z_p$ pulley teeth, the encoder angle $\theta_i$ and the joint angle are related by
+Internal/external rotation of the upper arm and pronation/supination of the forearm take place about the long axis of the segment, which is occupied by the arm, so a revolute joint with a coaxial sensor cannot be mounted there. A powered exoskeleton has used semicircular bearings around the upper and lower arm for this reason \cite{perry2007}. In IsoExo, which only measures, each twist joint is a C-shaped ring centred on the segment axis that turns in a roller carriage (Fig.~\ref{fig:mech}). The carriage is fixed to the proximal link and carries a magnetic encoder beside the limb; the ring is attached to the distal part, is open on the inner side so that the arm can be put in, and has belt teeth of 2~mm pitch over 220~deg of its circumference, which drive a pulley on the encoder shaft \TBD{belt arrangement to be confirmed}. With $z_a$ teeth on a full circle of the ring and $z_p$ pulley teeth, the encoder angle $\theta_i$ and the joint angle are related by
 \begin{equation}
 \theta_i=N_i\,q_i,\qquad N_i=z_{a,i}/z_{p,i},
 \label{eq:ratio}
 \end{equation}
-with $N_3=110/25=4.4$ and $N_5=\TBD{x}$. The joint resolution is $360/(2^{14}N_i)$~deg, i.e., $0.005$~deg for J3 against $0.022$~deg for a directly sensed joint. Because the encoder turns more than once over the joint range, its reading $\rho_{i,k}\in[0,360)$ at sample $k$ is unwrapped as
+where the pitch radii of 75.0~mm (J3) and 50.5~mm (J5) in the CAD model give $z_{a,3}=235.6$ and $z_{a,5}=158.7$, and $z_p=\TBD{x}$. The joint resolution is $360/(2^{14}N_i)$~deg, finer by the factor $N_i$ than the $0.022$~deg of a directly sensed joint. Because the encoder turns more than once over the joint range, its reading $\rho_{i,k}\in[0,360)$ at sample $k$ is unwrapped as
 \begin{equation}
 \theta_{i,k}=\theta_{i,k-1}+\wrap(\rho_{i,k}-\rho_{i,k-1}),
 \label{eq:unwrap}
 \end{equation}
-where $\wrap(\cdot)$ maps to $[-180,180)$~deg; this is valid for joint speeds below $180/(N_iT_s)$, about $4.1\times10^{3}$~deg/s for J3 at the sampling period $T_s=10$~ms. The price of the belt is backlash, which is identified in Section~III-B.
+where $\wrap(\cdot)$ maps to $[-180,180)$~deg; this is valid for joint speeds below $180/(N_iT_s)$, which exceeds $1.8\times10^{3}$~deg/s for $N_i<10$ at the sampling period $T_s=10$~ms. The price of the belt is backlash, which is identified in Section~III-B.
 
 \begin{figure}[t]
 \centering
@@ -179,7 +179,7 @@ With screw axes $\mathcal{S}_i=(\bw_i^0,\,-\bw_i^0\times\bp_i)$, where $\bp_i$ i
 T(\bq)=e^{[\mathcal{S}_1]q_1}e^{[\mathcal{S}_2]q_2}\cdots e^{[\mathcal{S}_7]q_7}M ,
 \label{eq:poe}
 \end{equation}
-where $M$ is the hand pose at $\bq=\bm{0}$, $\bp_1=\bp_2=\bm{s}$, $\bp_4=\bm{s}-l_u\bm{e}_z$ and $\bp_6=\bp_7=\bm{s}-(l_u+l_f)\bm{e}_z$. The upper-arm and forearm lengths are $l_u=\TBD{x}$~mm and $l_f=\TBD{x}$~mm, each adjustable over \TBD{x}~mm.
+where $M$ is the hand pose at $\bq=\bm{0}$, $\bp_1=\bp_2=\bm{s}$, $\bp_4=\bm{s}-l_u\bm{e}_z$ and $\bp_6=\bp_7=\bm{s}-(l_u+l_f)\bm{e}_z$. The upper-arm and forearm lengths are $l_u=\TBD{234.3; CAD, current setting}$~mm and $l_f=\TBD{244.2; CAD, current setting}$~mm, each adjustable over \TBD{x}~mm.
 
 \emph{Position of the twist rings.} In the arm model the three shoulder axes meet at one point and the three wrist axes at another, whereas the rings of IsoExo sit at mid-segment. This does not affect the kinematics.
 \begin{proposition}
@@ -206,7 +206,7 @@ with equality when $\bm{\delta}$ is perpendicular to the recorded direction. As 
 
 \section{Implementation and Calibration}
 \subsection{Hardware}
-The exoskeleton is symmetric about the mid-sagittal plane and has fourteen joints and no actuators. Each joint carries one 14-bit magnetic rotary encoder (AS5048A, ams) facing a diametrically magnetised disc magnet. The shafts that locate magnet and encoder are machined from non-magnetic aluminium alloy 7075, and most structural parts are 3D-printed in PLA; one arm weighs \TBD{x}~g and the complete device \TBD{x}~g. The J1 link runs on miniature POM rollers against a rail machined from POM. A mount at the wrist link attaches a data glove (MANUS \TBD{model}), so that arm and finger motion are recorded together while the palm and the fingers remain free. The encoders are read over one SPI bus with individual chip-select lines by a microcontroller board (NUCLEO-H753ZI, STMicroelectronics), and the fourteen angles are streamed to a host computer at 100~Hz with a frame counter and a per-channel error flag.
+The exoskeleton is symmetric about the mid-sagittal plane and has fourteen joints and no actuators. Each joint carries one 14-bit magnetic rotary encoder (AS5048A, ams) facing a diametrically magnetised disc magnet. The shafts that locate magnet and encoder are machined from non-magnetic aluminium alloy 7075, and most structural parts are 3D-printed in PLA; one arm weighs \TBD{x}~g and the complete device \TBD{x}~g. The POM arc of J1 runs between 13-mm rollers on the fixed guide. A mount at the wrist link attaches a data glove (MANUS \TBD{model}), so that arm and finger motion are recorded together while the palm and the fingers remain free. The encoders are read over one SPI bus with individual chip-select lines by a microcontroller board (NUCLEO-H753ZI, STMicroelectronics), and the fourteen angles are streamed to a host computer at 100~Hz.
 
 \subsection{Characterisation and Calibration}
 An encoder gives the absolute angle of its magnet. The joint angle follows from
@@ -278,7 +278,7 @@ Backlash $b_i$ (deg) & -- & -- & \TBD{} & -- & \TBD{} & -- & --\\
 \caption{Calibration and accuracy of the device.}
 \label{fig:bench}
 \end{figure}
-The J1 and J2 axes pass within \TBD{x}~mm of each other and the J3 axis within \TBD{x}~mm of their common point. The identified ratios are \TBD{x} (J3) and \TBD{x} (J5), against tooth ratios of 4.4 and \TBD{x}; the backlash is \TBD{x}~deg.
+The J1 and J2 axes pass within \TBD{x}~mm of each other and the J3 axis within \TBD{x}~mm of their common point. The identified ratios are \TBD{x} (J3) and \TBD{x} (J5), against tooth ratios of \TBD{x} and \TBD{x}; the backlash is \TBD{x}~deg.
 
 \subsection{Accuracy on the Wearer}
 The second experiment shows that the angles recorded on a wearer are those of the arm (R1), and measures the price of the fixed shoulder centre.
@@ -342,7 +342,7 @@ The fourth experiment shows robot-free use (R3). The device, the gloves and a po
 
 \emph{What the twist rings buy.} Measuring twist on the limb axis removes the error of an offset axis given by \eqref{eq:sens}, \TBD{x}~mm at the hand for 40~mm of offset in the recorded tasks; the price is the backlash of the belt, \TBD{x}~deg.
 
-\emph{Direct mapping.} DM removes the solver, its tuning and its failures. Since both methods run in real time, the saving in computation matters little; the gain is that the posture of the whole arm is that of the demonstrator, which IK from the hand pose cannot guarantee for a redundant arm.
+\emph{Direct mapping.} DM removes the solver, its tuning and its failures. Both methods run in real time; the gain is that the posture of the whole arm is that of the demonstrator, which IK from the hand pose cannot guarantee for a redundant arm.
 
 \emph{Limitations.} Isomorphism holds for robots with this axis sequence; an inclined first axis is handled by \eqref{eq:tilt}, other arrangements require retargeting. The ranges of the device do not cover overhead or behind-the-body motion. The 3D-printed links are compliant, the device is tethered to the host computer, and the number of participants is small. Data collected without the robot are checked for feasibility only after recording, and learning a manipulation policy from them is left to future work.
 
