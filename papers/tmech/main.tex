@@ -1,4 +1,4 @@
-% TMECH/AIM 2027 Focused Section draft (limit: 8 TMECH pages)
+% TMECH/AIM 2027 Focused Section draft v5 (limit: 8 TMECH pages)
 % Red [..] = value to be measured/confirmed. Blue boxes = required content.
 \documentclass[journal]{IEEEtran}
 \usepackage{amsmath,amssymb,amsthm,bm}
@@ -25,39 +25,39 @@
 
 \title{IsoExo: A Robot-Isomorphic, Human-Aligned Dual-Arm Exoskeleton for Human-to-Humanoid Data Collection}
 
-\author{YunHyuk~Jang, \TBD{coauthors}%
-\thanks{This paper is submitted to the 2027 Focused Section on TMECH/AIM Emerging Topics. A preliminary design concept was presented in \cite{kros}.}%
-\thanks{The authors are with \TBD{affiliations, e-mail}.}}
+% author block: authors.tex is not tracked (contact details); fallback below
+\IfFileExists{authors.tex}{\input{authors.tex}}{\author{Yunhyuk~Jang \textit{et al.}%
+\thanks{A preliminary design concept was presented in \cite{kros}.}}}
 
 \markboth{Concept draft for internal review (Dec. 18, 2026): experiments not yet conducted; bracketed values are placeholders}{Jang \MakeLowercase{\textit{et al.}}: IsoExo}
 
 \maketitle
 
 \begin{abstract}
-Humanoid robots are being developed at a rapid pace, and arms with seven degrees of freedom (DoF), three at the shoulder, one at the elbow and three at the wrist, have become a common configuration. Wearable exoskeletons are used to collect human arm motion for such robots. Those that follow the human arm must convert their measurements, in particular at the shoulder, before a humanoid can use them, whereas those that copy the robot arm are laid out after the robot rather than after the joints of the wearer. This paper presents IsoExo, a passive dual-arm exoskeleton that is worn on the human arm and is kinematically isomorphic to a 7-DoF humanoid arm. Two design elements make this possible. First, the shoulder reduces the complex motion of the human shoulder to three serial rotations about a torso-fixed centre, in the same order as the humanoid shoulder, so that only motion the robot can reproduce is recorded. Second, the axial rotation (twist) of the upper arm and of the forearm is measured about the limb axis itself by a ring around the limb and a belt-driven off-axis encoder. The measured joint angles are therefore joint commands of the humanoid arm up to sign and offset, and no inverse kinematics is required. Experiments show a twist measurement error of \TBD{x}~deg, an upper-arm direction error of \TBD{x}~deg, and coverage of \TBD{x}\% of the joint range of the target robot. Compared with retargeting by inverse kinematics, direct transfer preserves the elbow posture (\TBD{x} versus \TBD{x}~deg) and requires no solver or tuning.
+Wearable exoskeletons are used to collect joint-space motion data for humanoid arms, and collection without the robot is attractive because it is not bound to the number and location of robots. Without the robot, however, the wearer cannot correct the motion by watching it, so the recorded angles must be the actual joint rotations of the wearer, and the robot must be able to use them without a conversion that changes the arm posture. This paper presents IsoExo, a passive dual-arm exoskeleton with seven encoder-sensed joints per arm that is designed to meet both conditions: its joints follow the axis sequence of a 7-DoF humanoid arm (robot-isomorphic), and its axes pass through the shoulder centre and along the limb axes of the wearer (human-aligned). Because these axes lie inside the body, the shoulder is guided on an arc about a remote centre, and upper-arm and forearm rotation are measured by rings around the limb with belt-driven off-axis encoders. Motion of the shoulder girdle and extreme joint ranges are deliberately not followed, and the resulting errors are modelled. A motion-capture procedure identifies zero offsets, transmission ratios and joint axes. In experiments, the joint angles agree with motion capture within \TBD{x}~deg on the device and \TBD{x}~deg when worn; recorded tabletop, shelf and bimanual tasks are transferred to two humanoid arms with an elbow posture error of \TBD{x}~deg, against \TBD{x}~deg for inverse kinematics from the hand pose; and \TBD{x}~min of motion is collected outside the laboratory without a robot.
 \end{abstract}
 
 \begin{IEEEkeywords}
-Data collection, exoskeletons, humanoid robots, kinematics, teleoperation, wearable sensing.
+Data collection, exoskeletons, humanoid robots, kinematic calibration, kinematics, wearable sensing.
 \end{IEEEkeywords}
 
 \section{Introduction}
-\IEEEPARstart{H}{umanoid} hardware is advancing quickly, and many companies and institutes have released humanoid robots in the last few years. Their arms take several forms, but the 7-DoF arrangement with a 3-DoF shoulder, a 1-DoF elbow and a 3-DoF wrist is now common; examples are the Unitree H1-2 \cite{h12} and the 29-DoF configuration of the Unitree G1 \cite{g1urdf} (Fig.~\ref{fig:humanoids}). For these robots to manipulate objects, large amounts of human motion data are needed, and each way of collecting them has difficulties. Cameras and head-mounted displays \cite{opentv} and optical motion capture provide hand and body poses but suffer from occlusion, particularly of the hand during grasping, and are tied to an instrumented space. Hand-held grippers and portable trackers \cite{umi,dexcap} can be used anywhere but record the hand, not the arm. In all of these the robot joint commands are obtained afterwards by retargeting, usually inverse kinematics (IK), which for a 7-DoF arm does not determine the elbow posture \cite{kreutz}.
+\IEEEPARstart{H}{umanoid} robots are being developed rapidly, and an arm with seven degrees of freedom (DoF), three at the shoulder, one at the elbow and three at the wrist, has become a common configuration; examples are the Unitree H1-2 and the 29-DoF version of the Unitree G1 \cite{unitree} (Fig.~\ref{fig:humanoids}). Learning to manipulate with such arms requires large amounts of human demonstration data. Teleoperation yields data that the robot can execute by construction, but every hour of data occupies a robot. Collection without the robot removes this bound: hand-held grippers, portable motion-capture systems \cite{umi,dexcap} and wearable exoskeletons \cite{airexo} have been used to record demonstrations in everyday environments. Hand-held and vision-based devices \cite{opentv,umi,dexcap} record the pose of the hand, and the joint commands are obtained afterwards by inverse kinematics (IK), which for a 7-DoF arm leaves the elbow posture undetermined \cite{kreutz}. Exoskeletons measure joint angles, are not affected by occlusion, and are therefore suited to recording the posture of the whole arm.
 
-Exoskeletons address these difficulties: they measure joint angles directly, are not affected by occlusion, and can be worn outside the laboratory. Existing devices fall into two groups (Table~\ref{tab:compare}). The first group reproduces the kinematics of the target robot. GELLO \cite{gello} is a scaled replica of the robot arm held by the operator; AirExo \cite{airexo} is a wearable replica of a 7-DoF industrial arm at reduced scale, and AirExo-2 \cite{airexo2} mounts such a replica on a mobile base; HOMIE \cite{homie} provides 7-DoF arms isomorphic to two humanoids, with the sensing joints aligned to the joint frames of the robot model. Their readings are sent to the robot directly, without IK, but the joints are laid out after the robot and not after the joints of the wearer. The second group follows the human arm. NuExo \cite{nuexo}, HumanoidExo \cite{humanoidexo} and the device of Cheng \textit{et al.} \cite{cheng2025} align their axes with the human joints and, as in rehabilitation exoskeletons \cite{perry2007,gupta2006,cui2017,trigili2019}, add mechanisms or DoF that follow the motion of the shoulder.
+Collecting without the robot places two requirements on such a device. In teleoperation the operator watches the robot and corrects the motion until the robot does what is intended, so a mismatch between device and arm is compensated by the operator. Without the robot there is no such correction, and whatever the device records is what the robot will be asked to do. First, the device must therefore measure the actual rotations of the joints of the wearer; we call such a device \emph{human-aligned}. Second, the measured angles must reach the robot without a conversion that changes the posture, which requires the joints of the device to follow the axis sequence of the robot arm; we call this \emph{robot-isomorphic}.
 
-Two limitations remain when data from the second group are to drive a humanoid arm. The first concerns the shoulder. The human shoulder is not a ball joint: the glenohumeral joint is carried by the shoulder girdle, which elevates, protracts and retracts, so the centre of rotation of the upper arm translates as the arm moves \cite{jung2015}. A device that follows this motion describes the human shoulder well, but a humanoid shoulder has three joints about a fixed point, and the measured shoulder motion is converted to the three robot joints by an additional kinematic computation \cite{nuexo,humanoidexo}. The second concerns axial rotation. The frame of a wearable device runs outside the limb, and where a joint is not coaxial with the rotation of the human segment, the measured angle is not the angle of the human joint. This is most pronounced for rotation of the upper arm and of the forearm, whose axes run through the limb; in \cite{nuexo,humanoidexo} the wrist is measured by inertial sensors instead of joint encoders.
+Existing devices meet one of the two (Table~\ref{tab:compare}). The first group reproduces the kinematics of the target robot. GELLO \cite{gello} is a scaled replica of the robot arm that the operator holds; AirExo \cite{airexo} is a wearable replica of a 7-DoF industrial arm, and AirExo-2 \cite{airexo2} mounts such a replica on a mobile base; HOMIE \cite{homie} is a teleoperation cockpit with 7-DoF arms isomorphic to two humanoids, whose sensing joints are aligned with the joint frames of the robot model. Their readings are joint commands without IK, but the joints are laid out after the robot, and coincidence with the joint axes of the wearer is not among their design conditions. The second group follows the human arm. NuExo \cite{nuexo}, HumanoidExo \cite{humanoidexo} and the device of Cheng \textit{et al.} \cite{cheng2025} align their axes with the human joints and, as in rehabilitation exoskeletons \cite{perry2007,gupta2006,cui2017,trigili2019,jung2015}, add mechanisms or DoF that follow the shoulder girdle so that the whole human range is covered. A humanoid shoulder has no girdle, and the shoulder motion measured by these devices is converted to the three robot joints by an additional kinematic computation \cite{nuexo,humanoidexo}; their purpose, coverage of the human range, differs from the one pursued here.
 
-This paper presents IsoExo (Fig.~\ref{fig:overview}), an exoskeleton designed so that human arm motion is measured directly as the rotations of the joint axes of a 7-DoF humanoid arm, with these axes passing through the joint centres of the wearer. Its contributions are:
+Meeting both requirements is a mechanical problem, because the axes in question lie inside the body: the three shoulder axes must meet at the centre of the shoulder, and the rotations of the upper arm and of the forearm take place about lines that run through the limb. This paper presents IsoExo (Fig.~\ref{fig:overview}), a passive dual-arm exoskeleton in which a 7-DoF serial chain in the axis sequence of a humanoid arm is placed on these axes. Motion of the shoulder girdle and the extremes of the human range are deliberately not followed; this is the price of direct transfer, and it is quantified. The contributions are:
 \begin{enumerate}
-\item a shoulder design that maps human shoulder motion onto three serial rotations about a torso-fixed centre, in the axis order of the humanoid shoulder;
-\item a twist-sensing structure that measures upper-arm and forearm rotation about the limb axis through a belt transmission, with the hand left free for a glove;
-\item a complete dual-arm, 14-joint device and its experimental verification, including direct transfer of recorded motion to a humanoid arm.
+\item a wearable 7-DoF joint arrangement that is both robot-isomorphic and human-aligned, realised by a shoulder guided on an arc about a remote centre and by twist rings with belt-driven off-axis encoders, together with the tolerance and error models of these mechanisms;
+\item a characterisation and calibration procedure based on motion capture that identifies the zero offsets, the transmission ratios and the joint axes of the device;
+\item an experimental verification on the device, on the wearer and on two humanoid arms, including data collected outside the laboratory without a robot.
 \end{enumerate}
-A preliminary version \cite{kros} introduced the joint arrangement and a manipulability analysis; the mechanisms, their modelling and all experiments are new. Section~II describes the mechanical synthesis and the kinematic model, Section~III the manufacture and assembly, Section~IV the transfer of the recorded data to a humanoid, Section~V the experiments, and Sections~VI and~VII the discussion and conclusion.
+A preliminary version \cite{kros} introduced the joint arrangement and a manipulability analysis; the mechanisms, the models, the calibration and all experiments are new.
 
 \begin{table}[t]
-\caption{Comparison With Joint-Space Data Collection Devices}
+\caption{Joint-Space Data Collection Devices for Robot Arms}
 \label{tab:compare}
 \centering\footnotesize
 \setlength{\tabcolsep}{2.5pt}
@@ -73,72 +73,87 @@ HOMIE \cite{homie} & robot & 7 & direct & Yes\\
 NuExo \cite{nuexo} & human & -- & IK & Yes\\
 HumanoidExo \cite{humanoidexo} & human & -- & conversion & Yes\\
 Cheng \textit{et al.} \cite{cheng2025} & human & 9 & posture mapping & --\\
-IsoExo & robot and human & 7 & direct & Yes\\
+IsoExo & robot and human & 7 & direct$^{\ast}$ & Yes\\
 \bottomrule
-\multicolumn{5}{@{}l}{--: not determined from the cited source.}
+\multicolumn{5}{@{}l}{--: not determined from the cited source. $^{\ast}$With \eqref{eq:tilt} for an inclined}\\
+\multicolumn{5}{@{}l}{first shoulder axis.}
 \end{tabular}
 \end{table}
 
-\section{Mechanical Synthesis and Modeling}
-\subsection{From the Human Shoulder to the Humanoid Shoulder}
-In most humanoids the shoulder consists of three revolute joints connected in series whose axes meet at a point fixed in the torso (Fig.~\ref{fig:humanoids}); there is no shoulder girdle. The human shoulder has a larger range of motion precisely because the girdle moves: the sternoclavicular and acromioclavicular joints let the glenohumeral centre translate relative to the torso \cite{jung2015}. A humanoid cannot reproduce this translation, so recording it is of no use to the robot; what the robot can reproduce is the orientation of the upper arm relative to the torso. A second difference is that the human glenohumeral joint rotates freely in any direction, whereas in the robot each joint is carried by the previous one: when a proximal joint turns, the position and the axis of every distal joint turn with it.
+\section{Design}
+\subsection{Requirements and Design Trade}
+The device has to satisfy three requirements.
 
-IsoExo is designed to record exactly the motion that survives this reduction. Its shoulder is a serial chain of three revolute joints in the same order as the robot, about a centre fixed to the torso frame of the device and placed at the shoulder of the wearer, so that the propagation of rotation from joint to joint is physically the same as in the robot. Girdle motion is not measured; the resulting error in the recorded upper-arm direction is quantified in Section~V-C.
+\emph{R1, human-aligned.} Each measured angle is the rotation of a joint of the wearer. The shoulder is treated as a spherical joint between torso and upper arm, so the three shoulder axes of the device must intersect at the centre of the shoulder; their directions are not constrained by R1. The two axial rotations, of the upper arm and of the forearm, must be measured about the long axis of the respective segment, and the elbow and wrist axes must pass through these joints.
+
+\emph{R2, robot-isomorphic.} The seven axes follow the sequence of the target arm, so that every link of the robot, not only its hand, takes the orientation of the corresponding segment of the wearer.
+
+\emph{R3, robot-free use.} The device is worn, passive and light, leaves the hand free to grasp, and works outside an instrumented room.
+
+R1 and R2 conflict at the shoulder. The human glenohumeral joint is carried by the shoulder girdle, which elevates, protracts and retracts, so its centre translates relative to the torso as the arm moves \cite{jung2015}; this is what gives the human shoulder its large range. In most humanoids the shoulder is a serial chain of three revolute joints whose axes meet, or nearly meet, at a point fixed in the torso (Fig.~\ref{fig:humanoids}). IsoExo resolves the conflict in favour of the robot: its shoulder centre is fixed to the torso frame of the device, and girdle motion is not measured. What is lost is a translation that the robot cannot reproduce; what remains is an error in the recorded direction of the upper arm when the girdle moves, which is modelled in Section~II-E and measured in Section~IV-B.
+
+The same choice is made for the joint ranges. The device is intended for manipulation in front of the body, such as tabletop work, reaching into a shelf and handling an object with both hands. Following the practice of deriving joint requirements from the tasks \cite{perry2007}, the ranges in Table~\ref{tab:joints} were chosen for this workspace. They are narrower than the human range and, except for one wrist joint of the H1-2, narrower than the range of the robots. Devices that cover the whole human range \cite{nuexo} pursue a different purpose with additional mechanism; IsoExo gives up this coverage in exchange for R2. Whether the chosen ranges suffice is examined in Section~IV-C by the fraction of task frames in which a joint is at its limit.
 
 \subsection{Joint Arrangement and Isomorphism}
-Let frame $\{0\}$ be fixed to the shoulder bar with $x$ forward, $y$ to the left and $z$ upward, and let the zero configuration be the arm hanging at the side. Table~\ref{tab:joints} lists the seven joints of one arm (Fig.~\ref{fig:kin}); the other arm is its mirror image about the sagittal plane. Denote by $\bw_i^0$ the unit axis of joint $i$ at the zero configuration and by $R(\bw,q)=\exp([\bw]_\times q)$ the rotation about $\bw$ by $q$. The axis of joint $i$ at configuration $\bq$ is
+Let frame $\{0\}$ be fixed to the shoulder bar with $x$ forward, $y$ to the left and $z$ upward, and let the zero configuration be the arm hanging at the side. Table~\ref{tab:joints} lists the seven joints of one arm (Fig.~\ref{fig:kin}); the other arm is its mirror image. Denote by $\bw_i^0$ the unit axis of joint $i$ at the zero configuration and by $R(\bw,q)=\exp([\bw]_\times q)$ the rotation about $\bw$ by $q$. In a serial chain each joint is carried by the previous ones, so the axis of joint $i$ at configuration $\bq$ is
 \begin{equation}
-\bw_i(\bq)=R(\bw_1^0,q_1)\cdots R(\bw_{i-1}^0,q_{i-1})\,\bw_i^0 ,
+\bw_i(\bq)=R(\bw_1^0,q_1)\cdots R(\bw_{i-1}^0,q_{i-1})\,\bw_i^0 .
 \label{eq:axis}
 \end{equation}
-which expresses the propagation described above. We call two serial arms \emph{isomorphic} if there is a common zero configuration in which $\bw_i^{0,\mathrm{e}}=s_i\bw_i^{0,\mathrm{r}}$, $s_i\in\{+1,-1\}$, for all $i$, where e and r denote exoskeleton and robot. By \eqref{eq:axis} the orientation of every link, not only of the hand, is then the same in both arms for corresponding joint angles.
+We call two serial arms \emph{isomorphic} if there is a common zero configuration in which $\bw_i^{0,\mathrm{e}}=s_i\bw_i^{0,\mathrm{r}}$, $s_i\in\{+1,-1\}$, for all $i$, where e and r denote exoskeleton and robot. By \eqref{eq:axis}, the orientation of every link is then the same in both arms for corresponding joint angles. The propagation in \eqref{eq:axis} is common to all serial devices; what distinguishes IsoExo is that it takes place about the joint centres of the wearer (R1), so that the propagated axes are those of the human arm as well.
+
+The sequence $y$--$x$--$z$, $y$, $z$--$y$--$x$ of IsoExo corresponds to shoulder pitch--roll--yaw, elbow, and wrist roll--pitch--yaw of the G1 and the H1-2 \cite{unitree}. In the zero configuration of these robots the elbow is flexed by 90~deg, which enters as a constant offset; their first shoulder axis is inclined about the forward axis, which is treated in Section~III-C.
 
 \begin{table}[t]
-\caption{Joint Arrangement of One Arm (Zero Configuration: Arm at Side)}
+\caption{Joints of One Arm and Corresponding Robot Joints}
 \label{tab:joints}
 \centering\footnotesize
-\begin{tabular}{@{}cclcc@{}}
+\setlength{\tabcolsep}{1.6pt}
+\begin{tabular}{@{}llcllc@{}}
 \toprule
-Joint & Axis & Location / motion & Range (deg) & Sensing\\
+\multicolumn{3}{c}{IsoExo} & \multicolumn{3}{c}{Robot joint and limits (deg) \cite{unitree}}\\
+\cmidrule(r){1-3}\cmidrule(l){4-6}
+Joint & Motion & Range (deg) & Joint & G1 & H1-2\\
 \midrule
-J1 & $y$ & shoulder, roller-guided slider & 0 to 90 & direct\\
-J2 & $x$ & shoulder & 0 to 100 & direct\\
-J3 & $z$ & upper-arm ring, twist & $-90$ to 90 & belt, $N_3$\\
-J4 & $y$ & elbow flexion & 0 to 90 & direct\\
-J5 & $z$ & forearm ring, twist & $-90$ to 90 & belt, $N_5$\\
-J6 & $y$ & wrist radial/ulnar dev. & $-30$ to 30 & direct\\
-J7 & $x$ & wrist flexion/extension & $-30$ to 60 & direct\\
+J1 ($y$) & shoulder flex. & 0 to 90 & sh. pitch & $-177$ to 153 & $-180$ to 90\\
+J2 ($x$) & shoulder abd. & 0 to 100 & sh. roll & $-91$ to 129 & $-22$ to 195\\
+J3 ($z$) & upper-arm twist & $-90$ to 90 & sh. yaw & $-150$ to 150 & $-152$ to 172\\
+J4 ($y$) & elbow flex. & 0 to 90 & elbow & $-60$ to 120 & $-54$ to 182\\
+J5 ($z$) & forearm twist & $-90$ to 90 & wr. roll & $-113$ to 113 & $-172$ to 158\\
+J6 ($y$) & wrist dev. & $-30$ to 30 & wr. pitch & $-92.5$ to 92.5 & $-26.5$ to 26.5\\
+J7 ($x$) & wrist flex. & $-30$ to 60 & wr. yaw & $-92.5$ to 92.5 & $-73$ to 73\\
 \bottomrule
-\multicolumn{5}{@{}l}{Ranges are design values \cite{kros}; measured ranges are given in Section~V-D.}
+\multicolumn{6}{@{}l}{IsoExo: axis at the zero configuration (arm at side); design ranges \cite{kros}.}\\
+\multicolumn{6}{@{}l}{Robot limits are in the zero and sign convention of each robot model.}
 \end{tabular}
 \end{table}
 
 \subsection{Shoulder Mechanism}
-The axes of J1 and J2 must intersect at the shoulder centre $\bm{s}$, which lies inside the body, and the axis of J3 must pass through it (Fig.~\ref{fig:kin}b). A shaft cannot be placed on the J1 axis at the shoulder, so the J1 link is guided on an arc-shaped rail that stands over the shoulder in the sagittal plane with its centre on the J1 axis (Fig.~\ref{fig:mech}a). Rollers on the link run on the rail, so that the link turns about a centre that is not occupied by hardware. J2 is carried by the J1 link with its axis pointing forward through the same centre, and the upper-arm link hangs from J2 beside the arm. The position of the centre is set to the wearer by adjusting the shoulder bar in width and height (\TBD{adjustment ranges}); in CAD the J1 and J2 axes pass within \TBD{x}~mm of each other and \TBD{x}~mm of the J3 line. \TBD{Mechanism details to be confirmed against CAD: arc radius and span, roller arrangement, location of the J1 encoder.}
+R1 places the common point $\bm{s}$ of the axes of J1--J3 at the centre of the shoulder, inside the body (Fig.~\ref{fig:kin}b). In IsoExo no bearing is placed on the J1 axis. The J1 link is guided on an arc-shaped rail that stands over the shoulder in the sagittal plane with its centre on the J1 axis (Fig.~\ref{fig:mech}a); rollers on the link run on the rail, so the link turns about a centre that is not occupied by hardware. J2 is carried by the J1 link with its axis pointing forward through the same centre, and the upper-arm link hangs from J2 beside the arm, where the ring of J3 closes the chain onto the limb axis. \TBD{Design rationale to be confirmed by the designer: a bearing on the J1 axis would sit lateral to the shoulder, in the path of the upper arm during abduction, and would widen the device; the arc keeps the side of the shoulder free.} The centre is set to the wearer by adjusting the shoulder bar in width and height (\TBD{adjustment ranges}). \TBD{To be confirmed against CAD: arc radius and span, roller arrangement, location of the J1 encoder.}
 
 \begin{figure}[t]
 \centering
-\figfile{figs/overview.png}{0.62\linewidth}{50mm}{IsoExo overview: CAD with joint axes on a human model.}
+\figfile{figs/overview.png}{0.5\linewidth}{50mm}{IsoExo overview: CAD with joint axes on a human model.}
 \caption{IsoExo on a human model with the fourteen joint axes. Red, green and blue cylinders are rotations about $x$, $y$ and $z$. \TBD{photograph of the device worn to be added as (a)}}
 \label{fig:overview}
 \end{figure}
 
 \begin{figure}[t]
 \centering
-\figfile{figs/kinematics.png}{0.85\linewidth}{50mm}{Kinematic structure: (a) human arm model, (b) IsoExo.}
+\figfile{figs/kinematics.png}{0.75\linewidth}{50mm}{Kinematic structure: (a) human arm model, (b) IsoExo.}
 \caption{Kinematic structure of one arm at the zero configuration. (a) Arm model with three axes meeting at the shoulder and at the wrist. (b) IsoExo, with the twist joints J3 and J5 at mid-segment on the same lines.}
 \label{fig:kin}
 \end{figure}
 
 \begin{figure*}[t]
 \centering
-\figfile{figs/humanoids.png}{0.9\textwidth}{40mm}{Joint axes of 7-DoF humanoid arms.}
-\caption{Joint axes of 7-DoF humanoid arms. (a) KIDA \TBD{reference}. (b) Unitree G1 \cite{g1urdf}. (c) Unitree H1-2 \cite{h12}. (d) PAL TALOS \TBD{reference}.}
+\figfile{figs/humanoids.png}{0.88\textwidth}{40mm}{Joint axes of 7-DoF humanoid arms.}
+\caption{Joint axes of 7-DoF humanoid arms. (a) KIDA \TBD{reference}. (b) Unitree G1 \cite{unitree}. (c) Unitree H1-2 \cite{unitree}. (d) PAL TALOS \TBD{reference}.}
 \label{fig:humanoids}
 \end{figure*}
 
 \subsection{Twist Mechanism}
-Internal/external rotation of the upper arm and pronation/supination of the forearm take place about the long axis of the segment, which is occupied by the arm, so a revolute joint with a coaxial sensor cannot be mounted there. In IsoExo each twist joint is a carrier attached to the distal part of the segment that travels on a circular guide fixed to the proximal part; the centre of the guide is the segment axis and its interior is open for the arm (Fig.~\ref{fig:mech}). A timing belt fixed along the arc engages a pulley on the shaft of a magnetic encoder beside the limb. With $z_a$ belt teeth on a full circle of the arc and $z_p$ pulley teeth, the encoder angle $\theta_i$ and the joint angle are related by
+Internal/external rotation of the upper arm and pronation/supination of the forearm take place about the long axis of the segment, which is occupied by the arm, so a revolute joint with a coaxial sensor cannot be mounted there. A powered exoskeleton has used semicircular bearings around the upper and lower arm for this reason \cite{perry2007}. In IsoExo, which only measures, each twist joint is a carrier attached to the distal part of the segment that travels on a circular guide fixed to the proximal part; the centre of the guide is the segment axis and its interior is open for the arm (Fig.~\ref{fig:mech}). A timing belt fixed along the arc engages a pulley on the shaft of a magnetic encoder beside the limb. With $z_a$ belt teeth on a full circle of the arc and $z_p$ pulley teeth, the encoder angle $\theta_i$ and the joint angle are related by
 \begin{equation}
 \theta_i=N_i\,q_i,\qquad N_i=z_{a,i}/z_{p,i},
 \label{eq:ratio}
@@ -148,67 +163,100 @@ with $N_3=110/25=4.4$ and $N_5=\TBD{x}$. The joint resolution is $360/(2^{14}N_i
 \theta_{i,k}=\theta_{i,k-1}+\wrap(\rho_{i,k}-\rho_{i,k-1}),
 \label{eq:unwrap}
 \end{equation}
-where $\wrap(\cdot)$ maps to $[-180,180)$~deg; this is valid for joint speeds below $180/(N_iT_s)$, about $4.1\times10^{3}$~deg/s for J3 at the sampling period $T_s=10$~ms. The belt introduces backlash and compliance, which are measured in Section~V-B.
+where $\wrap(\cdot)$ maps to $[-180,180)$~deg; this is valid for joint speeds below $180/(N_iT_s)$, about $4.1\times10^{3}$~deg/s for J3 at the sampling period $T_s=10$~ms. The price of the belt is backlash, which is identified in Section~III-B.
 
 \begin{figure}[t]
 \centering
-\figfile{figs/mech_views.png}{\linewidth}{40mm}{Shoulder and twist mechanisms.}
+\figfile{figs/mech_views.png}{0.9\linewidth}{40mm}{Shoulder and twist mechanisms.}
 
 \caption{CAD views of IsoExo. (a) Side view: arc rail of the shoulder and the two twist rings. (b) Front view. \TBD{to be replaced by annotated close-ups of the shoulder and twist modules}}
 \label{fig:mech}
 \end{figure}
 
-\subsection{Kinematic Model}
+\subsection{Kinematic Model and Error Analysis}
 With screw axes $\mathcal{S}_i=(\bw_i^0,\,-\bw_i^0\times\bp_i)$, where $\bp_i$ is any point on axis $i$ at the zero configuration, the pose of the hand frame is \cite{lynch}
 \begin{equation}
 T(\bq)=e^{[\mathcal{S}_1]q_1}e^{[\mathcal{S}_2]q_2}\cdots e^{[\mathcal{S}_7]q_7}M ,
 \label{eq:poe}
 \end{equation}
-where $M$ is the hand pose at $\bq=\bm{0}$, $\bp_1=\bp_2=\bm{s}$, $\bp_4=\bm{s}-l_u\bm{e}_z$ and $\bp_6=\bp_7=\bm{s}-(l_u+l_f)\bm{e}_z$. The upper-arm and forearm lengths are $l_u=\TBD{x}$~mm and $l_f=\TBD{x}$~mm (Fig.~\ref{fig:kin}), each adjustable over \TBD{x}~mm.
+where $M$ is the hand pose at $\bq=\bm{0}$, $\bp_1=\bp_2=\bm{s}$, $\bp_4=\bm{s}-l_u\bm{e}_z$ and $\bp_6=\bp_7=\bm{s}-(l_u+l_f)\bm{e}_z$. The upper-arm and forearm lengths are $l_u=\TBD{x}$~mm and $l_f=\TBD{x}$~mm, each adjustable over \TBD{x}~mm.
 
-In the human arm and in most humanoid arms the three shoulder axes meet at one point and the three wrist axes at another, whereas the twist rings of IsoExo sit at mid-segment. This difference does not affect the kinematics.
+\emph{Position of the twist rings.} In the arm model the three shoulder axes meet at one point and the three wrist axes at another, whereas the rings of IsoExo sit at mid-segment. This does not affect the kinematics.
 \begin{proposition}
 Replacing the point $\bp_i$ on a revolute axis by $\bp_i'=\bp_i+\lambda\bw_i^0$, $\lambda\in\mathbb{R}$, leaves $T(\bq)$ in \eqref{eq:poe} unchanged for all $\bq$.
 \end{proposition}
 \begin{IEEEproof}
 $-\bw_i^0\times(\bp_i+\lambda\bw_i^0)=-\bw_i^0\times\bp_i$, so $\mathcal{S}_i$ and every factor of \eqref{eq:poe} are unchanged.
 \end{IEEEproof}
-Hence, if the J3 axis coincides with the line from the shoulder centre to the elbow, the chain is equivalent to one with a spherical shoulder, and likewise for J5 and the wrist. What the hardware must satisfy is collinearity of each ring axis with its segment axis. If the ring axis is displaced laterally by $\bm{d}$ and tilted by a small angle $\epsilon$, a point at distance $\ell$ beyond the ring is misplaced by at most
+Hence, if the J3 axis coincides with the line from the shoulder centre to the elbow, the chain is equivalent to one with a spherical shoulder, and likewise for J5 and the wrist. What the hardware must satisfy is collinearity of each ring axis with its segment axis.
+
+\emph{Offset of a twist axis.} If the ring axis is displaced laterally by $\bm{d}$ and tilted by a small angle $\epsilon$, a point at distance $\ell$ beyond the ring is misplaced by at most
 \begin{equation}
-\|\delta\bp\|\le 2\,(\|\bm{d}\|+\ell\sin\epsilon)\,|\sin(q_i/2)| ,
+\|\delta\bp\|\le 2\,(\|\bm{d}\|+\ell\sin\epsilon)\,|\sin(q_i/2)| .
 \label{eq:sens}
 \end{equation}
-which gives the fabrication tolerance for a prescribed accuracy and quantifies the error of a device whose twist axis lies beside the limb: for $\|\bm{d}\|=40$~mm and $q_i=90$~deg the bound is 57~mm.
+This gives the fabrication tolerance for a prescribed accuracy. It also shows why the twist axis has to be on the limb: for an axis 40~mm beside it and $q_i=90$~deg, the bound is 57~mm.
 
-\section{Manufacture and Assembly}
-The exoskeleton is symmetric about the mid-sagittal plane and carries fourteen joints. It only measures motion, so it has no actuators; each joint has one 14-bit magnetic rotary encoder (AS5048A, ams) facing a diametrically magnetised disc magnet. The shafts that locate magnet and encoder are machined from aluminium alloy 7075: it is non-magnetic and does not disturb the field at the sensor, and it withstands the bending load that accumulates on the joint shafts of a serial chain. Most structural parts are 3D-printed in PLA for low mass and ease of fabrication; one arm weighs \TBD{x}~g and the complete device \TBD{x}~g. The J1 link runs on miniature POM rollers (GRL13M4P) against a rail machined from POM, which keeps friction low so that the shoulder turns smoothly.
+\emph{Motion of the shoulder girdle.} Let the centre of the shoulder of the wearer move by $\bm{\delta}$ from $\bm{s}$ while the upper arm points along the unit vector $\bm{u}$. If the cuff follows the elbow, the device records the direction of $\bm{\delta}+l_u\bm{u}$ instead of $\bm{u}$, and the angle between the two satisfies
+\begin{equation}
+e_u\le\arcsin\!\big(\|\bm{\delta}\|/l_u\big),
+\label{eq:girdle}
+\end{equation}
+with equality when $\bm{\delta}$ is perpendicular to the recorded direction. As an illustration, $\|\bm{\delta}\|=30$~mm and $l_u=300$~mm give 5.7~deg. The displacements that occur are measured in Section~IV-B.
 
-A mount at the wrist link attaches a data glove (MANUS \TBD{model}), so that arm and finger motion are recorded together while the palm and fingers remain free to grasp. Since neither the arm nor the hand is measured optically, recording is not affected by occlusion by objects and is not tied to an instrumented room. The encoders are read over one SPI bus with individual chip-select lines by a microcontroller board (NUCLEO-H753ZI, STMicroelectronics) through detachable 8-pin JST-SH cables (1.0~mm pitch), and the fourteen angles are streamed to a host computer at 100~Hz with a frame counter and a per-channel error flag.
+\section{Implementation and Calibration}
+\subsection{Hardware}
+The exoskeleton is symmetric about the mid-sagittal plane and has fourteen joints and no actuators. Each joint carries one 14-bit magnetic rotary encoder (AS5048A, ams) facing a diametrically magnetised disc magnet. The shafts that locate magnet and encoder are machined from non-magnetic aluminium alloy 7075, and most structural parts are 3D-printed in PLA; one arm weighs \TBD{x}~g and the complete device \TBD{x}~g. The J1 link runs on miniature POM rollers against a rail machined from POM. A mount at the wrist link attaches a data glove (MANUS \TBD{model}), so that arm and finger motion are recorded together while the palm and the fingers remain free. The encoders are read over one SPI bus with individual chip-select lines by a microcontroller board (NUCLEO-H753ZI, STMicroelectronics), and the fourteen angles are streamed to a host computer at 100~Hz with a frame counter and a per-channel error flag.
 
-\section{Human-to-Humanoid Motion Transfer}
-\subsection{Direct Joint Mapping}
+\subsection{Characterisation and Calibration}
+An encoder gives the absolute angle of its magnet. The joint angle follows from
+\begin{equation}
+q_i=(\theta_i-\theta_{0,i})/N_i ,
+\label{eq:calib}
+\end{equation}
+with $N_i=1$ for the directly sensed joints, and the pose of the arm from \eqref{eq:poe}. The zero offsets $\theta_{0,i}$, the ratios $N_i$ and the screw axes $\mathcal{S}_i$ tie the model to the hardware. They are identified once with an optical motion capture system, with a rigid cluster of four markers on every link.
+
+\emph{1) Joint axes.} With the device on a stand, each joint is moved alone through its range. Let $(R_k,\bm{t}_k)$ be the pose of the distal cluster relative to the proximal one at sample $k$, referred to the first sample. For a revolute joint all $R_k$ are rotations about one line: the axis direction $\hat{\bw}_i$ is the dominant direction of the rotation vectors of $R_k$, and a point on the axis is the least-squares solution of $(I-R_k)\,\bp=\bm{t}_k$ over all $k$. The rotation angle $\varphi_{i,k}$ about $\hat{\bw}_i$ is the reference joint angle. The identified axes give the distance between the J1 and J2 axes, the distance of the J3 axis from their common point, and the deviation of every axis from its nominal direction; they replace the nominal axes in \eqref{eq:poe}.
+
+\emph{2) Transmission ratio and backlash.} For J3 and J5, $N_i$ is the slope of the least-squares line of $\theta_i$ against $\varphi_i$ and is compared with the tooth ratio in \eqref{eq:ratio}. The joint is driven in the forward and in the reverse direction; the backlash $b_i$ is the mean separation of the two branches at equal $\varphi_i$, and the residual after removal of the line is the transmission error.
+
+\emph{3) Zero offsets.} $\theta_{0,i}$ is the reading with the device held in the zero configuration by \TBD{jig or reference pose}; the offset of the wearer from this configuration is removed by one static pose with the arms at the sides at the start of each recording.
+
+\emph{4) Synchronisation.} The streams of the device and of the motion capture system are resampled to 100~Hz and aligned by the lag that maximises the cross-correlation of $q_4$ and $\varphi_4$ during an elbow motion at the start of each recording.
+
+\subsection{Transfer to a Humanoid Arm}
 Because of the isomorphism, the exoskeleton angles are robot joint commands up to sign and offset,
 \begin{equation}
 \bq^{\mathrm{r}}=\clip\!\big(S(\bq^{\mathrm{e}}-\bq_0),\,\bq^{\mathrm{r}}_{\min},\,\bq^{\mathrm{r}}_{\max}\big),\quad S=\mathrm{diag}(s_1,\dots,s_7),
 \label{eq:map}
 \end{equation}
-where $\bq_0$ is the offset between the zero configurations of the two arms. The mapping has no free parameter, requires no model of the robot beyond its zero configuration and joint limits, and costs seven subtractions per arm and frame. The angles $\bq^{\mathrm{e}}$ are obtained from the encoder readings by \eqref{eq:ratio}--\eqref{eq:unwrap} and a zero offset per joint, set once with the device held in the zero configuration.
+where $\bq_0$ is the offset between the zero configurations. Frames in which \eqref{eq:map} saturates are flagged, since they mark motion the robot cannot reproduce.
 
-\subsection{Effect of Link Lengths}
-Under \eqref{eq:map} all link orientations of the robot equal those of the exoskeleton. Positions differ only through link lengths: with robot lengths $l_u^{\mathrm{r}}, l_f^{\mathrm{r}}$, the robot elbow and wrist lie on the same rays from the shoulder as those of the wearer, scaled by $l_u^{\mathrm{r}}/l_u$ and $l_f^{\mathrm{r}}/l_f$. The arm posture, including the elbow swivel angle about the shoulder--wrist line \cite{kreutz}, is preserved exactly when $l_u^{\mathrm{r}}/l_u=l_f^{\mathrm{r}}/l_f$ and approximately otherwise; the hand position scales with the arm. For the target robot used in Section~V, $l_u^{\mathrm{r}}/l_u=\TBD{x}$ and $l_f^{\mathrm{r}}/l_f=\TBD{x}$. Frames in which \eqref{eq:map} saturates a joint limit are flagged, since they mark motion the robot cannot reproduce.
+\emph{Inclined first shoulder axis.} In some robots the first shoulder axis is inclined by an angle $\alpha$ about the forward axis; in the published models $\alpha=16.0$~deg for the G1 and $15.0$~deg for the H1-2 \cite{unitree}, whereas $\alpha=0$ in IsoExo. Since the three shoulder axes meet at one point in both arms, the two chains parametrise the same orientation of the upper arm, and the shoulder angles are re-expressed in closed form. With $R_x$, $R_y$, $R_z$ the rotations about the coordinate axes and
+\begin{equation}
+\begin{gathered}
+A=R_x(-\alpha)R_y(q_1^{\mathrm{e}})R_x(q_2^{\mathrm{e}})R_z(q_3^{\mathrm{e}}),\\
+\tilde q_1=\operatorname{atan2}(A_{13},A_{33}),\quad
+\tilde q_2=\alpha-\arcsin A_{23},\\
+\tilde q_3=\operatorname{atan2}(A_{21},A_{22}),
+\end{gathered}
+\label{eq:tilt}
+\end{equation}
+$(\tilde q_1,\tilde q_2,\tilde q_3)$ replace $(q_1^{\mathrm{e}},q_2^{\mathrm{e}},q_3^{\mathrm{e}})$ in \eqref{eq:map}. The solution is unique for $|\tilde q_2-\alpha|<90$~deg, uses no link length and no iteration, and leaves $q_4$--$q_7$ unchanged; for $\alpha=0$ it reduces to the identity. The mapping \eqref{eq:map} with \eqref{eq:tilt} is called direct mapping (DM) below.
 
-\subsection{Retargeting Baseline}
-For comparison, the same recordings are retargeted in the way required for devices that are not isomorphic to the robot: the hand pose relative to the torso, scaled by the arm-length ratio, is tracked by damped least-squares IK \cite{wampler}, $\Delta\bq=J^{\top}(JJ^{\top}+\mu^2I)^{-1}\bm{e}$, iterated from the previous solution. This requires the robot model, a solver with tuning parameters ($\mu$, iteration limit, tolerances), and a rule for the redundant degree of freedom.
+\emph{Link lengths.} Under DM all link orientations of the robot equal those of the wearer. Positions differ through the link lengths and the small axis offsets of the robot: with robot lengths $l_u^{\mathrm{r}}, l_f^{\mathrm{r}}$, the elbow and the wrist of the robot lie on the same rays as those of the wearer, scaled by $l_u^{\mathrm{r}}/l_u$ and $l_f^{\mathrm{r}}/l_f$. The elbow swivel angle, i.e., the rotation of the elbow about the shoulder--wrist line \cite{kreutz}, is preserved exactly when the two ratios are equal and approximately otherwise.
 
-\section{Experimental Verification}
+\emph{Baseline.} For comparison, the robot is driven in the way that devices recording the hand pose require: the hand pose relative to the torso, scaled by the arm-length ratio, is tracked by damped least-squares IK \cite{wampler}, $\Delta\bq=J^{\top}(JJ^{\top}+\mu^2I)^{-1}\bm{e}$, iterated from the previous solution.
+
+\section{Experiments}
 \emph{Note for this draft: the experiments in this section are planned and have not yet been conducted. The text states the protocol; bracketed entries are placeholders.}
 
-Five experiments are carried out. Reference measurements are taken with an optical motion capture system (OptiTrack \TBD{model}, \TBD{N} cameras, \TBD{x}~Hz), synchronised with the exoskeleton by an impact event at the start of each recording. \TBD{N} participants (\TBD{sex, age, arm length}) take part in the experiments that involve wearing the device; the protocol was approved by \TBD{IRB, approval number}. Reflective marker clusters are fixed to the links of the exoskeleton, to the sternum and to the back of the hand, and a single marker is placed on the lateral epicondyle of the humerus. No markers are placed on the skin of the upper arm or forearm, where soft-tissue motion and occlusion by the device would corrupt the reference.
+Reference measurements are taken with an optical motion capture system (OptiTrack \TBD{model}, \TBD{N} cameras, \TBD{x}~Hz). Marker clusters are fixed to every link of the exoskeleton, to the sternum and to the back of the hand, and a single marker is placed on the lateral epicondyle of the humerus. No markers are placed on the skin of the upper arm or forearm, where soft-tissue motion and occlusion by the device would corrupt the reference. \TBD{N} participants (\TBD{sex, age, arm length}) take part in the experiments in which the device is worn; the protocol was approved by \TBD{IRB, approval number}.
 
-\subsection{Basic Function}
-The first experiment verifies that the device delivers valid joint angles. (a) The fourteen channels are streamed for 60~min with the device on a stand, and the frame rate, the jitter of the frame period, the fraction of lost frames and the number of flagged frames are recorded. (b) With the device on the stand, each joint is moved alone through its range five times while the others are locked, and the encoder angle is compared with the relative rotation of the marker clusters on the two adjacent links. Table~\ref{tab:sys} gives the results.
+\subsection{Accuracy of the Device}
+The first experiment shows that the device, without a wearer, measures the rotation of its joints, and gives the results of the calibration of Section~III-B. With the device on a stand, each of the fourteen joints is moved alone through its range five times in both directions, J3 and J5 in steps of 10~deg, and \eqref{eq:calib} is compared with the reference angle $\varphi_i$ on repetitions not used for identification. Table~\ref{tab:sys} lists the error per joint and the identified transmission parameters, and Fig.~\ref{fig:bench} shows the identified axes.
 \begin{table}[t]
-\caption{Basic Function: Communication and Joint-Angle Measurement}
+\caption{Accuracy of the Device Against Motion Capture (Mean of Both Arms)}
 \label{tab:sys}
 \centering\footnotesize
 \setlength{\tabcolsep}{3.5pt}
@@ -216,106 +264,115 @@ The first experiment verifies that the device delivers valid joint angles. (a) T
 \toprule
  & J1 & J2 & J3 & J4 & J5 & J6 & J7\\
 \midrule
-Angle RMSE (deg) & \TBD{} & \TBD{} & \TBD{} & \TBD{} & \TBD{} & \TBD{} & \TBD{}\\
+RMS error (deg) & \TBD{} & \TBD{} & \TBD{} & \TBD{} & \TBD{} & \TBD{} & \TBD{}\\
 Max. error (deg) & \TBD{} & \TBD{} & \TBD{} & \TBD{} & \TBD{} & \TBD{} & \TBD{}\\
-\midrule
-\multicolumn{8}{@{}l}{Rate \TBD{x}~Hz; jitter \TBD{x}~ms (SD); frame loss \TBD{x}\%}\\
+Axis deviation (deg) & \TBD{} & \TBD{} & \TBD{} & \TBD{} & \TBD{} & \TBD{} & \TBD{}\\
+Identified $N_i$ & -- & -- & \TBD{} & -- & \TBD{} & -- & --\\
+Backlash $b_i$ (deg) & -- & -- & \TBD{} & -- & \TBD{} & -- & --\\
 \bottomrule
 \end{tabular}
 \end{table}
-
-\subsection{Twist Measurement Through the Belt}
-The second experiment examines whether twist can be measured through the belt transmission and what is gained by placing the twist axis on the limb. (a) On a bench, the J3 and J5 modules are rotated against a reference angle in steps of 10~deg over the full range, in the forward and reverse directions, five times each; the error, the backlash (mean separation of the forward and reverse curves), the repeatability and the transmission ratio $N_i$ are obtained. (b) With the device worn and the elbow held at 90~deg, the participant rotates the upper arm and then the forearm; the rotation of the upper arm about the shoulder--elbow line and of the hand about the forearm axis, obtained from the epicondyle marker and the hand cluster, are compared with $q_3$ and $q_5$. (c) Using the task recordings of Section~V-E, the hand orientation is recomputed with the twist joints omitted ($q_3=q_5=0$) and with the twist axes displaced from the limb axis by 20, 40 and 60~mm, and compared with the hand cluster; the result is set against the prediction of \eqref{eq:sens}.
 \begin{figure}[t]
 \centering
-\figbox{32mm}{Figure to be prepared from data. (a) J3/J5 error versus reference angle, forward and reverse. (b) Worn twist: $q_3$, $q_5$ versus motion capture. (c) Hand orientation error versus twist-axis offset, with the omitted-twist case.}
-\caption{Twist measurement.}
+\figbox{34mm}{Figure to be prepared from data. (a) Identified axes of J1--J3 and their common point, with the device outline. (b) J3 and J5: error versus reference angle, forward and reverse.}
+\caption{Calibration and accuracy of the device.}
 \label{fig:bench}
 \end{figure}
-The modules show an RMS error of \TBD{x}~deg (J3) and \TBD{x}~deg (J5) with a backlash of \TBD{x}~deg. When worn, the twist error is \TBD{x}~deg. Omitting the twist joints increases the hand orientation error from \TBD{x} to \TBD{x}~deg, and an axis offset of 40~mm increases it to \TBD{x}~deg (Fig.~\ref{fig:bench}).
+The J1 and J2 axes pass within \TBD{x}~mm of each other and the J3 axis within \TBD{x}~mm of their common point. The identified ratios are \TBD{x} (J3) and \TBD{x} (J5), against tooth ratios of 4.4 and \TBD{x}; the backlash is \TBD{x}~deg.
 
-\subsection{Shoulder}
-The third experiment verifies the shoulder design. (a) From the single-joint recordings of Section~V-A, the axes of J1, J2 and J3 are identified as the lines through the centres of the circles traced by the cluster markers, and the minimum distances and angles between them are computed. (b) With the device worn, the participant performs flexion, abduction, horizontal abduction/adduction and circumduction with the arm below 90~deg of elevation, and then four motions that involve the shoulder girdle: shrugging, forward reach with protraction, overhead reach, and reaching to the opposite shoulder. The reference upper-arm direction $\bm{u}^{\mathrm{mc}}$ is the unit vector from the shoulder centre, obtained by a sphere fit to the epicondyle marker in the torso frame, to the epicondyle marker; the direction $\bm{u}^{\mathrm{e}}$ is computed from $q_1$--$q_3$ by \eqref{eq:poe}. The error is $e_u=\arccos(\bm{u}^{\mathrm{e}}\cdot\bm{u}^{\mathrm{mc}})$. (c) The fraction of frames in which $q_1$--$q_3$ lie within the shoulder joint limits of the target robot is computed.
+\subsection{Accuracy on the Wearer}
+The second experiment shows that the angles recorded on a wearer are those of the arm (R1), and measures the price of the fixed shoulder centre.
+
+\emph{Shoulder.} The participant performs flexion, abduction and circumduction with the arm below 90~deg of elevation and the girdle relaxed, and then repeats the circumduction while holding the girdle elevated, protracted and retracted. The shoulder centre in the torso frame is obtained for each posture by a sphere fit to the epicondyle marker; its displacement from the centre of the relaxed posture is $\bm{\delta}$. During the tasks of Section~IV-C, $\bm{\delta}$ is tracked by a marker on the acromion \TBD{if visible under the arc rail}. The reference direction $\bm{u}^{\mathrm{mc}}$ of the upper arm is the unit vector from this centre to the epicondyle marker, $\bm{u}^{\mathrm{e}}$ is computed from $q_1$--$q_3$ by \eqref{eq:poe}, and $e_u=\arccos(\bm{u}^{\mathrm{e}}\cdot\bm{u}^{\mathrm{mc}})$ is compared with the bound \eqref{eq:girdle}.
+
+\emph{Twist.} With the elbow held at 90~deg, the participant rotates the upper arm and then the forearm. The rotation of the forearm about the shoulder--elbow line and the rotation of the hand about the forearm axis, obtained from the epicondyle marker and the hand cluster, are compared with $q_3$ and $q_5$.
+
+\emph{Contribution of the twist joints.} Using the task recordings of Section~IV-C, the hand pose is recomputed from \eqref{eq:poe} (i) with the twist joints omitted, $q_3=q_5=0$, and (ii) with the twist axes displaced from the limb axis by 20, 40 and 60~mm, and each result is compared with the hand cluster. Case (ii) does not emulate a particular device; it shows how far the hand moves when the same twist is applied about an axis beside the limb, and is set against \eqref{eq:sens}.
 \begin{figure}[t]
 \centering
-\figbox{32mm}{Figure to be prepared from data. (a) Identified shoulder axes and their common centre. (b) Upper-arm direction on the unit sphere: IsoExo versus motion capture. (c) Direction error with and without girdle motion.}
-\caption{Shoulder verification.}
+\figbox{36mm}{Figure to be prepared from data. (a) Upper-arm direction error versus displacement of the shoulder centre for the held girdle postures and the tasks, with the bound (6). (b) $q_3$, $q_5$ versus motion capture. (c) Hand error with twist omitted and with offset twist axes.}
+\caption{Accuracy on the wearer.}
 \label{fig:shoulder}
 \end{figure}
-The J1 and J2 axes pass within \TBD{x}~mm of each other and \TBD{x}~mm of the J3 line. The upper-arm direction error is \TBD{x}~deg (RMS) without girdle motion and \TBD{x}~deg with girdle motion, during which the shoulder centre moves by up to \TBD{x}~mm (Fig.~\ref{fig:shoulder}).
+The error of the upper-arm direction is \TBD{x}~deg (RMS) with the girdle relaxed and \TBD{x}~deg in the held postures, in which the shoulder centre is displaced by up to \TBD{x}~mm; during the tasks the displacement stays below \TBD{x}~mm; the twist errors are \TBD{x}~deg (J3) and \TBD{x}~deg (J5). Omitting the twist joints raises the hand orientation error from \TBD{x} to \TBD{x}~deg, and an axis offset of 40~mm raises the hand position error from \TBD{x} to \TBD{x}~mm (Fig.~\ref{fig:shoulder}).
 
-\subsection{Range of Motion}
-The fourth experiment measures the active range of each joint with and without the device for seven motions (shoulder flexion, shoulder abduction, upper-arm rotation, elbow flexion, forearm rotation, wrist deviation, wrist flexion/extension), three repetitions each. Fig.~\ref{fig:rom} compares the ranges with the joint limits of the target humanoid. The device covers \TBD{x}\% of the robot range on average. Manipulability over this range was analysed in \cite{kros} and is not repeated here.
-\begin{figure}[t]
-\centering
-\figbox{24mm}{Figure to be prepared from data. Range of motion per joint: unencumbered human, wearing IsoExo, target humanoid limits.}
-\caption{Range of motion.}
-\label{fig:rom}
-\end{figure}
+\subsection{Transfer to Two Humanoid Arms}
+The third experiment shows that the recorded angles drive a humanoid arm without IK (R2) and that the joint ranges suffice for the intended tasks. Both arms and the gloves are worn. Six tasks are recorded with motion capture, five repetitions each: T1, pick-and-place on a table; T2, an object is taken from a shelf at shoulder height; T3, an object is taken out of a box on the table; T4, an object is handed from one hand to the other; T5, a box is lifted and moved with both hands; T6, the hand is kept at a point on the table while the elbow is raised and lowered. The recordings are replayed on kinematic models of the Unitree G1 (29-DoF version) and H1-2 built from the public URDF files \cite{unitree}, by DM and by the IK baseline of Section~III-C, which is given the hand pose from motion capture.
 
-\subsection{Data Collection and Transfer to a Humanoid Arm}
-The fifth experiment tests whether the recorded data serve their purpose. Both arms and the gloves are worn. Six tasks are recorded in the laboratory with motion capture, five repetitions each: T1, the hand is kept at a point on a table while the elbow is raised and lowered; T2, an object is retrieved from inside a box; T3, cross-body reach and hand to mouth; T4, overhead reach; T5, pick-and-place in front of the body; T6, a box is lifted with both hands. In addition, \TBD{N} everyday tasks are recorded outside the laboratory without motion capture and without a robot. All recordings are replayed on a model of a 7-DoF humanoid arm (\TBD{robot}, public URDF) in two ways: by direct mapping \eqref{eq:map} and by the IK baseline of Section~IV-C. The elbow swivel angle, i.e., the rotation of the elbow about the shoulder--wrist line \cite{kreutz}, is compared with that of the wearer obtained from the torso cluster, the epicondyle marker and the hand cluster. The processing time per frame is measured for both methods on the same computer (\TBD{CPU}). Table~\ref{tab:robot} summarises the results and Fig.~\ref{fig:robot} shows one task.
+The posture of the robot arm is compared with that of the wearer, obtained from the shoulder centre, the epicondyle marker and the hand cluster, by the error of the elbow swivel angle and of the upper-arm direction. The hand position error after scaling, the fraction of frames within the joint limits of the robot, the fraction with self-collision (\TBD{collision checker}) and the processing time per frame on the same computer (\TBD{CPU}) are reported for both methods (Table~\ref{tab:robot}, Fig.~\ref{fig:robot}). For the device itself, the fraction of frames in which a joint is within 2~deg of an end of its range is \TBD{x}\% over all tasks (largest: \TBD{joint}, \TBD{x}\%).
 \begin{table}[t]
-\caption{Direct Mapping (DM) Versus IK Retargeting}
+\caption{Direct Mapping (DM) Versus IK From the Hand Pose}
 \label{tab:robot}
 \centering\footnotesize
-\begin{tabular}{@{}lcc@{}}
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}lcccc@{}}
 \toprule
- & DM & IK\\
+ & \multicolumn{2}{c}{G1} & \multicolumn{2}{c}{H1-2}\\
+ & DM & IK & DM & IK\\
 \midrule
-Elbow swivel error, lab tasks (deg) & \TBD{} & \TBD{}\\
-Frames within joint limits, all tasks (\%) & \TBD{} & \TBD{}\\
-Self-collision frames (\%) & \TBD{} & \TBD{}\\
-Hand position error (mm) & \TBD{} & \TBD{}\\
-Processing time per frame (ms) & \TBD{} & \TBD{}\\
-Solver failures (\%) & 0 & \TBD{}\\
-Tuning parameters & 0 & \TBD{}\\
+Elbow swivel error (deg) & \TBD{} & \TBD{} & \TBD{} & \TBD{}\\
+Upper-arm direction error (deg) & \TBD{} & \TBD{} & \TBD{} & \TBD{}\\
+Hand position error (mm) & \TBD{} & \TBD{} & \TBD{} & \TBD{}\\
+Frames within joint limits (\%) & \TBD{} & \TBD{} & \TBD{} & \TBD{}\\
+Self-collision frames (\%) & \TBD{} & \TBD{} & \TBD{} & \TBD{}\\
+Time per frame (ms) & \TBD{} & \TBD{} & \TBD{} & \TBD{}\\
+Solver failures (\%) & 0 & \TBD{} & 0 & \TBD{}\\
 \bottomrule
 \end{tabular}
 \end{table}
 \begin{figure}[t]
 \centering
-\figbox{30mm}{Figure to be prepared from data. Snapshots of one task: wearer, robot by direct mapping, robot by IK; swivel angle over time.}
-\caption{Transfer to a humanoid arm.}
+\figbox{38mm}{Figure to be prepared from data. Snapshots of one task: wearer, G1 and H1-2 by DM and by IK; elbow swivel angle over time.}
+\caption{Transfer to two humanoid arms.}
 \label{fig:robot}
 \end{figure}
-The hand position error is expected to be smaller for IK, which tracks the hand by construction, whereas direct mapping inherits the difference in link lengths; both are reported.
+The hand position error is expected to be smaller for IK, which tracks the hand by construction, whereas DM inherits the difference in link lengths.
+
+\subsection{Collection Outside the Laboratory}
+The fourth experiment shows robot-free use (R3). The device, the gloves and a portable computer are taken to \TBD{N} places outside the laboratory (\TBD{places}), and \TBD{N} everyday manipulation tasks are recorded there without motion capture and without a robot. The time to put on and zero the device, the recorded duration, the fraction of frames flagged by the encoders, the fraction at a joint limit of the device and, after replay by DM on the two robot models, the fractions within the joint limits and free of self-collision are reported (Fig.~\ref{fig:wild}). In \TBD{x}~min of recording, \TBD{x}\% of the frames are valid for the G1 and \TBD{x}\% for the H1-2; putting on and zeroing takes \TBD{x}~min.
+\begin{figure}[t]
+\centering
+\figbox{30mm}{Figure to be prepared. Photographs of collection outside the laboratory and the same frames replayed on the two robot models.}
+\caption{Collection outside the laboratory and replay by direct mapping.}
+\label{fig:wild}
+\end{figure}
 
 \section{Discussion}
-The shoulder of IsoExo records the orientation of the upper arm and discards the translation of the glenohumeral centre. This is a deliberate reduction: it removes from the data a motion that a humanoid shoulder cannot execute, at the cost of an error in the recorded direction when the girdle moves, which Section~V-C quantifies (\TBD{x}~deg in overhead and cross-body reaches). Measuring twist on the limb axis avoids the error of an offset axis given by \eqref{eq:sens}; the price is the backlash of the belt, \TBD{x}~deg, which is \TBD{small/comparable} relative to that error.
+\emph{What the fixed shoulder centre costs.} IsoExo records the orientation of the upper arm about a centre fixed to the torso and discards the translation of the girdle. In the tasks for which the device is intended this costs \TBD{x}~deg in the direction of the upper arm, in agreement with \eqref{eq:girdle}; with the girdle deliberately displaced the error grows to \TBD{x}~deg. A device that follows the girdle avoids this error on the human side and incurs a conversion on the robot side; which is preferable depends on whether the data are to describe the human or to drive the robot.
 
-Direct transfer removes the solver, its tuning and its failures from the pipeline. Its saving in computation is real but small in absolute terms on a current computer, since both methods run in real time; the more important gain is that the posture of the whole arm, not only of the hand, is that of the demonstrator, which IK cannot guarantee for a redundant arm.
+\emph{What the twist rings buy.} Measuring twist on the limb axis removes the error of an offset axis given by \eqref{eq:sens}, \TBD{x}~mm at the hand for 40~mm of offset in the recorded tasks; the price is the backlash of the belt, \TBD{x}~deg.
 
-The device has limitations. Isomorphism holds only for robots with this axis sequence; for others the data must still be retargeted. The 3D-printed links are compliant, the device is tethered to the host computer, and the number of participants is small. Recordings made without the robot are not checked for feasibility during collection, and learning a manipulation policy from the data is left to future work.
+\emph{Direct mapping.} DM removes the solver, its tuning and its failures. Since both methods run in real time, the saving in computation matters little; the gain is that the posture of the whole arm is that of the demonstrator, which IK from the hand pose cannot guarantee for a redundant arm.
+
+\emph{Limitations.} Isomorphism holds for robots with this axis sequence; an inclined first axis is handled by \eqref{eq:tilt}, other arrangements require retargeting. The ranges of the device do not cover overhead or behind-the-body motion. The 3D-printed links are compliant, the device is tethered to the host computer, and the number of participants is small. Data collected without the robot are checked for feasibility only after recording, and learning a manipulation policy from them is left to future work.
 
 \section{Conclusion}
-This paper presented IsoExo, a dual-arm exoskeleton that a human can wear and that is isomorphic to a 7-DoF humanoid arm. Its shoulder reduces human shoulder motion to the three serial rotations of a humanoid shoulder, and its twist rings measure upper-arm and forearm rotation about the limb axes through a belt transmission. The recorded joint angles are used as humanoid joint commands without inverse kinematics. \TBD{One sentence with the main numbers.} Future work includes policy learning from data collected outside the laboratory, measurement of the shoulder girdle, and untethered operation.
+This paper presented IsoExo, a passive dual-arm exoskeleton whose seven joints per arm follow the axis sequence of a humanoid arm and lie on the joint axes of the wearer. A shoulder guided about a remote centre and twist rings with belt-driven encoders place the axes inside the body; the device is calibrated with motion capture, and its angles are used as joint commands of two humanoid arms without inverse kinematics. \TBD{One sentence with the main numbers.} Future work includes policy learning from data collected outside the laboratory, measurement of the shoulder girdle, and untethered operation.
 
 \section*{Acknowledgment}
 This research was supported by the National Research Council of Science and Technology (NST) grant funded by the Korea government (MSIT) (No. GTL25042-000).
 
 \begin{thebibliography}{99}
-\bibitem{gello} P. Wu, Y. Shentu, Z. Yi, X. Lin, and P. Abbeel, ``GELLO: A general, low-cost, and intuitive teleoperation framework for robot manipulators,'' arXiv:2309.13037, 2023. % venue tbv
+\bibitem{kros} Y. Jang \textit{et al.}, \TBD{KROS 2027 paper: title, proceedings, pages}.
+\bibitem{unitree} Unitree Robotics, ``unitree\_ros: robot descriptions (g1\_29dof.urdf, h1\_2.urdf),'' GitHub repository. [Online]. Available: https://github.com/unitreerobotics/unitree\_ros (accessed Dec. 18, 2026).
+\bibitem{umi} C. Chi \textit{et al.}, ``Universal manipulation interface: In-the-wild robot teaching without in-the-wild robots,'' arXiv:2402.10329, 2024.
+\bibitem{dexcap} C. Wang, H. Shi, W. Wang, R. Zhang, L. Fei-Fei, and C. K. Liu, ``DexCap: Scalable and portable mocap data collection system for dexterous manipulation,'' arXiv:2403.07788, 2024.
 \bibitem{airexo} H. Fang \textit{et al.}, ``AirExo: Low-cost exoskeletons for learning whole-arm manipulation in the wild,'' arXiv:2309.14975, 2023. % venue tbv
+\bibitem{opentv} X. Cheng, J. Li, S. Yang, G. Yang, and X. Wang, ``Open-TeleVision: Teleoperation with immersive active visual feedback,'' arXiv:2407.01512, 2024.
+\bibitem{kreutz} K. Kreutz-Delgado, M. Long, and H. Seraji, ``Kinematic analysis of 7-DOF manipulators,'' \textit{Int. J. Robot. Res.}, vol. 11, no. 5, pp. 469--481, 1992, doi: 10.1177/027836499201100504.
+\bibitem{gello} P. Wu, Y. Shentu, Z. Yi, X. Lin, and P. Abbeel, ``GELLO: A general, low-cost, and intuitive teleoperation framework for robot manipulators,'' arXiv:2309.13037, 2023. % venue tbv
 \bibitem{airexo2} H. Fang \textit{et al.}, ``AirExo-2: Scaling up generalizable robotic imitation learning with low-cost exoskeletons,'' in \textit{Proc. Conf. Robot Learn. (CoRL)}, 2025.
+\bibitem{homie} Q. Ben, F. Jia, J. Zeng, J. Dong, D. Lin, and J. Pang, ``HOMIE: Humanoid loco-manipulation with isomorphic exoskeleton cockpit,'' in \textit{Proc. Robot.: Sci. Syst. (RSS)}, 2025, doi: 10.15607/RSS.2025.XXI.070.
 \bibitem{nuexo} R. Zhong \textit{et al.}, ``NuExo: A wearable exoskeleton covering all upper limb ROM for outdoor data collection and teleoperation of humanoid robots,'' arXiv:2503.10554, 2025.
 \bibitem{humanoidexo} R. Zhong \textit{et al.}, ``HumanoidExo: Scalable whole-body humanoid manipulation via wearable exoskeleton,'' arXiv:2510.03022, 2025.
-\bibitem{homie} Q. Ben, F. Jia, J. Zeng, J. Dong, D. Lin, and J. Pang, ``HOMIE: Humanoid loco-manipulation with isomorphic exoskeleton cockpit,'' in \textit{Proc. Robot.: Sci. Syst. (RSS)}, 2025, doi: 10.15607/RSS.2025.XXI.070.
 \bibitem{cheng2025} C. Cheng, W. Dai, T. Wu, X. Chen, M. Wu, J. Yu, J. Jiang, and H. Lu, ``Efficient and precise homo-hetero teleoperation based on an optimized upper limb exoskeleton,'' \textit{IEEE/ASME Trans. Mechatronics}, vol. 30, no. 5, pp. 3722--3734, 2025.
 \bibitem{perry2007} J. C. Perry, J. Rosen, and S. Burns, ``Upper-limb powered exoskeleton design,'' \textit{IEEE/ASME Trans. Mechatronics}, vol. 12, no. 4, pp. 408--417, 2007.
 \bibitem{gupta2006} A. Gupta and M. K. O'Malley, ``Design of a haptic arm exoskeleton for training and rehabilitation,'' \textit{IEEE/ASME Trans. Mechatronics}, vol. 11, no. 3, pp. 280--289, 2006.
 \bibitem{cui2017} X. Cui, W. Chen, X. Jin, and S. K. Agrawal, ``Design of a 7-DOF cable-driven arm exoskeleton (CAREX-7) and a controller for dexterous motion training or assistance,'' \textit{IEEE/ASME Trans. Mechatronics}, vol. 22, no. 1, pp. 161--172, 2017.
 \bibitem{trigili2019} E. Trigili \textit{et al.}, ``Design and experimental characterization of a shoulder-elbow exoskeleton with compliant joints for post-stroke rehabilitation,'' \textit{IEEE/ASME Trans. Mechatronics}, vol. 24, no. 4, pp. 1485--1496, 2019.
 \bibitem{jung2015} Y. Jung and J. Bae, ``Kinematic analysis of a 5-DOF upper-limb exoskeleton with a tilted and vertically translating shoulder joint,'' \textit{IEEE/ASME Trans. Mechatronics}, vol. 20, no. 3, pp. 1428--1439, 2015.
-\bibitem{kros} Y. Jang \textit{et al.}, \TBD{KROS 2027 paper: title, proceedings, pages}.
 \bibitem{lynch} K. M. Lynch and F. C. Park, \textit{Modern Robotics: Mechanics, Planning, and Control}. Cambridge, U.K.: Cambridge Univ. Press, 2017.
-\bibitem{wampler} C. W. Wampler, ``Manipulator inverse kinematic solutions based on vector formulations and damped least-squares methods,'' \textit{IEEE Trans. Syst., Man, Cybern.}, vol. 16, no. 1, pp. 93--101, 1986. \TBD{verify by DOI}
-\bibitem{kreutz} K. Kreutz-Delgado, M. Long, and H. Seraji, ``Kinematic analysis of 7-DOF manipulators,'' \textit{Int. J. Robot. Res.}, vol. 11, no. 5, 1992, doi: 10.1177/027836499201100504. \TBD{verify pages}
-\bibitem{h12} Unitree Robotics, ``Unitree H1 / H1-2,'' product specification. [Online]. Available: https://www.unitree.com/h1 (accessed Dec. 18, 2026).
-\bibitem{g1urdf} Unitree Robotics, ``unitree\_ros: G1 robot description (g1\_29dof.urdf),'' GitHub repository. [Online]. Available: https://github.com/unitreerobotics/unitree\_ros (accessed Dec. 18, 2026).
-\bibitem{opentv} X. Cheng, J. Li, S. Yang, G. Yang, and X. Wang, ``Open-TeleVision: Teleoperation with immersive active visual feedback,'' arXiv:2407.01512, 2024.
-\bibitem{umi} C. Chi \textit{et al.}, ``Universal manipulation interface: In-the-wild robot teaching without in-the-wild robots,'' arXiv:2402.10329, 2024.
-\bibitem{dexcap} C. Wang, H. Shi, W. Wang, R. Zhang, L. Fei-Fei, and C. K. Liu, ``DexCap: Scalable and portable mocap data collection system for dexterous manipulation,'' arXiv:2403.07788, 2024.
+\bibitem{wampler} C. W. Wampler, ``Manipulator inverse kinematic solutions based on vector formulations and damped least-squares methods,'' \textit{IEEE Trans. Syst., Man, Cybern.}, vol. 16, no. 1, pp. 93--101, 1986, doi: 10.1109/TSMC.1986.289285.
 \end{thebibliography}
 
 \end{document}
